@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tools Tracker</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        :root {
+            --bg: #f7f6f3;
+            --surface: #ffffff;
+            --surface2: #f0efe9;
+            --border: rgba(0, 0, 0, 0.1);
+            --border2: rgba(0, 0, 0, 0.2);
+            --text: #1a1917;
+            --text2: #6b6963;
+            --text3: #9c9890;
+            --radius: 14px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 4px 12px rgba(0, 0, 0, 0.05);
+            --accent: #2c2c2a;
+        }
+
+        [data-theme="dark"] {
+            --bg: #16151a;
+            --surface: #1e1d24;
+            --surface2: #252430;
+            --border: rgba(255, 255, 255, 0.08);
+            --border2: rgba(255, 255, 255, 0.15);
+            --text: #eeecea;
+            --text2: #9c9890;
+            --text3: #6b6963;
+            --accent: #eeecea;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background .3s, color .3s;
+        }
+
+        /* ── Top bar ── */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 58px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            color: var(--bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all .15s;
+        }
+
+        .icon-btn:hover {
+            background: var(--surface2);
+            color: var(--text);
+        }
+
+        /* ── Layout ── */
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 58px);
+        }
+
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border);
+            background: var(--surface);
+            padding: 1rem 0;
+            position: sticky;
+            top: 58px;
+            height: calc(100vh - 58px);
+            overflow-y: auto;
+        }
+
+        .main {
+            flex: 1;
+            padding: 1.5rem;
+            min-width: 0;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar-section {
+            padding: 0 .75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .sidebar-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text3);
+            padding: 0 .5rem;
+            margin-bottom: .5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 13.5px;
+            color: var(--text2);
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            transition: all .15s;
+            font-family: inherit;
+        }
+
+        .nav-item:hover {
+            background: var(--surface2);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: var(--bg);
+            font-weight: 600;
+        }
+
+        .nav-item.active .badge {
+            background: rgba(255, 255, 255, 0.25);
+            color: inherit;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 20px;
+            background: var(--surface2);
+            color: var(--text3);
+            font-weight: 600;
+        }
+
+        /* ── Stats ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-num {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .stat-lbl {
+            font-size: 12px;
+            color: var(--text2);
+            margin-top: 3px;
+            font-family: sans-serif;
+        }
+
+        /* ── Toolbar ── */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .search-wrap i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text3);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 9px 12px 9px 34px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+            transition: border .15s;
+        }
+
+        .search-wrap input:focus {
+            border-color: var(--text2);
+        }
+
+        .view-btns {
+            display: flex;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .view-btn {
+            padding: 8px 12px;
+            background: var(--surface);
+            border: none;
+            cursor: pointer;
+            color: var(--text3);
+            font-size: 16px;
+            transition: all .15s;
+        }
+
+        .view-btn.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .sort-select {
+            padding: 8px 10px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            color: var(--text2);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .add-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: opacity .15s;
+            white-space: nowrap;
+        }
+
+        .add-btn:hover {
+            opacity: .85;
+        }
+
+        /* ── Cards ── */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            box-shadow: var(--shadow);
+            transition: border-color .15s, transform .15s;
+            cursor: default;
+        }
+
+        .card:hover {
+            border-color: var(--border2);
+            transform: translateY(-1px);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .stars {
+            font-size: 13px;
+            letter-spacing: -1px;
+        }
+
+        .card-name {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            line-height: 1.3;
+        }
+
+        .card-desc {
+            font-size: 12.5px;
+            color: var(--text2);
+            line-height: 1.55;
+            font-family: sans-serif;
+            flex: 1;
+        }
+
+        .cat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-family: sans-serif;
+            width: fit-content;
+        }
+
+        .plan-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .plan-tag {
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-family: sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .free-tag {
+            background: #e1f5ee;
+            color: #085041;
+        }
+
+        .paid-tag {
+            background: #eeedfe;
+            color: #3c3489;
+        }
+
+        [data-theme="dark"] .free-tag {
+            background: #0d3327;
+            color: #5dcaa5;
+        }
+
+        [data-theme="dark"] .paid-tag {
+            background: #1e1b3a;
+            color: #afa9ec;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-xs {
+            padding: 5px 9px;
+            font-size: 11.5px;
+            border: 1px solid var(--border2);
+            border-radius: 6px;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text2);
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all .15s;
+        }
+
+        .btn-xs:hover {
+            background: var(--surface2);
+        }
+
+        .btn-xs.red:hover {
+            background: #ffeaea;
+            color: #a32d2d;
+            border-color: #f09595;
+        }
+
+        [data-theme="dark"] .btn-xs.red:hover {
+            background: #2d1515;
+            color: #e24b4a;
+        }
+
+        /* ── List view ── */
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .list-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: .75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .list-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .list-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .list-name {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .list-sub {
+            font-size: 12px;
+            color: var(--text2);
+            font-family: sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* ── Empty ── */
+        .empty {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text3);
+            font-family: sans-serif;
+        }
+
+        .empty i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .empty p {
+            font-size: 14px;
+        }
+
+        /* ── Modal ── */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 1rem;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border2);
+            width: min(540px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-header h2 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .field {
+            margin-bottom: 1rem;
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            color: var(--text2);
+            display: block;
+            margin-bottom: 5px;
+            font-family: sans-serif;
+            text-transform: uppercase;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+            transition: border .15s;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--text2);
+        }
+
+        .field textarea {
+            resize: vertical;
+            min-height: 72px;
+            line-height: 1.5;
+        }
+
+        .field select {
+            cursor: pointer;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-save {
+            padding: 9px 22px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: opacity .15s;
+        }
+
+        .btn-save:hover {
+            opacity: .85;
+        }
+
+        .btn-cancel-modal {
+            padding: 9px 16px;
+            background: transparent;
+            color: var(--text2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-cancel-modal:hover {
+            background: var(--surface2);
+        }
+
+        /* ── Detail drawer ── */
+        .drawer-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 150;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: min(420px, 100vw);
+            background: var(--surface);
+            border-left: 1px solid var(--border2);
+            overflow-y: auto;
+            padding: 1.5rem;
+            z-index: 151;
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+            animation: slideIn .2s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(40px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .drawer-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 1.25rem;
+        }
+
+        .drawer-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .drawer-section {
+            margin-bottom: 1.25rem;
+        }
+
+        .drawer-section h3 {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            color: var(--text3);
+            margin-bottom: .6rem;
+            font-family: sans-serif;
+        }
+
+        .drawer-section p {
+            font-size: 14px;
+            color: var(--text2);
+            line-height: 1.6;
+            font-family: sans-serif;
+        }
+
+        .feature-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: .85rem 1rem;
+            font-size: 13.5px;
+            color: var(--text2);
+            line-height: 1.6;
+            font-family: sans-serif;
+        }
+
+        .drawer-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ── Mobile ── */
+        @media (max-width: 700px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                gap: 7px;
+            }
+
+            .sort-select {
+                display: none;
+            }
+
+            .view-btns {
+                display: none;
+            }
+
+            .topbar {
+                padding: 0 1rem;
+            }
+
+            .mobile-filter-bar {
+                display: flex;
+                gap: 6px;
+                overflow-x: auto;
+                padding-bottom: 2px;
+                margin-bottom: 1rem;
+                scrollbar-width: none;
+            }
+
+            .mobile-filter-bar::-webkit-scrollbar {
+                display: none;
+            }
+
+            .mobile-tab {
+                padding: 6px 14px;
+                border-radius: 20px;
+                border: 1px solid var(--border2);
+                font-size: 12.5px;
+                cursor: pointer;
+                background: transparent;
+                color: var(--text2);
+                white-space: nowrap;
+                font-family: inherit;
+                transition: all .15s;
+            }
+
+            .mobile-tab.active {
+                background: var(--accent);
+                color: var(--bg);
+                border-color: var(--accent);
+            }
+
+            .field-row {
+                grid-template-columns: 1fr;
+            }
+
+            .drawer {
+                width: 100vw;
+            }
+        }
+
+        @media (min-width: 701px) {
+            .mobile-filter-bar {
+                display: none;
+            }
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 10px;
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--accent);
+            color: var(--bg);
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-family: sans-serif;
+            font-weight: 600;
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all .2s;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Bar -->
+    <div class="topbar">
+        <div class="logo">
+            <div class="logo-icon"><i class="ti ti-robot"></i></div>
+            AI Tools Tracker
+        </div>
+        <div class="topbar-actions">
+            <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme"><i class="ti ti-sun"
+                    id="themeIcon"></i></button>
+            <button class="add-btn" onclick="openAdd()"><i class="ti ti-plus"></i> Add Tool</button>
+        </div>
+    </div>
+
+    <!-- Layout -->
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-label">Filter</div>
+                <button class="nav-item active" id="nav-All" onclick="setFilter('All')">
+                    <span class="nav-left"><i class="ti ti-layout-grid"></i> All Tools</span>
+                    <span class="badge" id="cnt-All">0</span>
+                </button>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">Categories</div>
+                <div id="cat-nav"></div>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">Rating</div>
+                <button class="nav-item" id="nav-★5" onclick="setFilter('★5')">
+                    <span class="nav-left"><i class="ti ti-star-filled"></i> Must Use (5★)</span>
+                    <span class="badge" id="cnt-★5">0</span>
+                </button>
+                <button class="nav-item" id="nav-★4" onclick="setFilter('★4')">
+                    <span class="nav-left"><i class="ti ti-star"></i> Very Good (4★)</span>
+                    <span class="badge" id="cnt-★4">0</span>
+                </button>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-label">Plan</div>
+                <button class="nav-item" id="nav-Free" onclick="setFilter('Free')">
+                    <span class="nav-left"><i class="ti ti-gift"></i> Has Free Tier</span>
+                    <span class="badge" id="cnt-Free">0</span>
+                </button>
+                <button class="nav-item" id="nav-Paid" onclick="setFilter('Paid')">
+                    <span class="nav-left"><i class="ti ti-crown"></i> Has Paid Plan</span>
+                    <span class="badge" id="cnt-Paid">0</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+            <div class="stats-grid" id="stats"></div>
+
+            <!-- Mobile filter bar -->
+            <div class="mobile-filter-bar" id="mobileFilterBar"></div>
+
+            <div class="toolbar">
+                <div class="search-wrap">
+                    <i class="ti ti-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search tools, categories..." oninput="render()">
+                </div>
+                <select class="sort-select" id="sortSelect" onchange="render()">
+                    <option value="name">Sort: Name A–Z</option>
+                    <option value="rating">Sort: Rating</option>
+                    <option value="newest">Sort: Newest</option>
+                    <option value="cat">Sort: Category</option>
+                </select>
+                <div class="view-btns">
+                    <button class="view-btn active" id="vGrid" onclick="setView('grid')" title="Grid view"><i
+                            class="ti ti-layout-grid"></i></button>
+                    <button class="view-btn" id="vList" onclick="setView('list')" title="List view"><i
+                            class="ti ti-list"></i></button>
+                </div>
+            </div>
+
+            <div id="toolsContainer"></div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-bg" id="modal" style="display:none" onclick="bgClose(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Tool</h2>
+                <button class="icon-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+            </div>
+            <div class="field-row">
+                <div class="field"><label>Tool Name *</label><input id="f-name" placeholder="e.g. Midjourney"></div>
+                <div class="field"><label>Website URL</label><input id="f-url" placeholder="https://midjourney.com">
+                </div>
+            </div>
+            <div class="field">
+                <label>Category *</label>
+                <select id="f-cat">
+                    <option>Image Generation</option>
+                    <option>Video Generation</option>
+                    <option>Audio &amp; Music</option>
+                    <option>Research &amp; Writing</option>
+                    <option>Coding</option>
+                    <option>Website Builder</option>
+                    <option>AI Avatar</option>
+                    <option>Chatbot &amp; LLM</option>
+                    <option>Productivity</option>
+                    <option>Data &amp; Analytics</option>
+                    <option>Design</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="field"><label>Short Description</label><textarea id="f-desc"
+                    placeholder="What does this tool do? What makes it useful?"></textarea></div>
+            <div class="field-row">
+                <div class="field"><label>Your Rating</label>
+                    <select id="f-rating">
+                        <option value="5">⭐⭐⭐⭐⭐ Must use</option>
+                        <option value="4">⭐⭐⭐⭐ Very good</option>
+                        <option value="3" selected>⭐⭐⭐ Okay</option>
+                        <option value="2">⭐⭐ Meh</option>
+                        <option value="1">⭐ Not great</option>
+                    </select>
+                </div>
+                <div class="field"><label>Status</label>
+                    <select id="f-status">
+                        <option value="Trying">🔍 Trying</option>
+                        <option value="Using">✅ Using</option>
+                        <option value="Dropped">❌ Dropped</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field"><label>Free Plan Features</label><textarea id="f-free"
+                    placeholder="What can you do for free? Any limits?"></textarea></div>
+            <div class="field"><label>Paid Plan Features &amp; Price</label><textarea id="f-paid"
+                    placeholder="e.g. $10/mo — unlimited generations, HD quality..."></textarea></div>
+            <div class="field"><label>Personal Notes</label><textarea id="f-notes"
+                    placeholder="Your thoughts, use cases, tips..."></textarea></div>
+            <div class="modal-footer">
+                <button class="btn-cancel-modal" onclick="closeModal()">Cancel</button>
+                <button class="btn-save" onclick="saveTool()">Save Tool</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Drawer -->
+    <div class="drawer-bg" id="drawerBg" style="display:none" onclick="closeDrawer()"></div>
+    <div class="drawer" id="drawer" style="display:none"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const CAT_COLORS = {
+            'Image Generation': ['#e1f5ee', '#085041'],
+            'Video Generation': ['#eeedfe', '#3c3489'],
+            'Audio & Music': ['#fbeaf0', '#72243e'],
+            'Research & Writing': ['#faeeda', '#633806'],
+            'Coding': ['#e6f1fb', '#0c447c'],
+            'Website Builder': ['#eaf3de', '#27500a'],
+            'AI Avatar': ['#faece7', '#712b13'],
+            'Chatbot & LLM': ['#f1efe8', '#444441'],
+            'Productivity': ['#faeeda', '#633806'],
+            'Data & Analytics': ['#e1f5ee', '#085041'],
+            'Design': ['#eeedfe', '#3c3489'],
+            'Other': ['#f1efe8', '#5f5e5a'],
+        };
+        const CAT_DARK = {
+            'Image Generation': ['#0d3327', '#5dcaa5'],
+            'Video Generation': ['#1e1b3a', '#afa9ec'],
+            'Audio & Music': ['#2d1520', '#ed93b1'],
+            'Research & Writing': ['#2d2010', '#fac775'],
+            'Coding': ['#0d1e30', '#85b7eb'],
+            'Website Builder': ['#182010', '#97c459'],
+            'AI Avatar': ['#2d1a12', '#f0997b'],
+            'Chatbot & LLM': ['#222220', '#b4b2a9'],
+            'Productivity': ['#2d2010', '#fac775'],
+            'Data & Analytics': ['#0d3327', '#5dcaa5'],
+            'Design': ['#1e1b3a', '#afa9ec'],
+            'Other': ['#222220', '#888780'],
+        };
+        const CAT_ICONS = {
+            'Image Generation': 'ti-photo', 'Video Generation': 'ti-video', 'Audio & Music': 'ti-music',
+            'Research & Writing': 'ti-file-text', 'Coding': 'ti-code', 'Website Builder': 'ti-world',
+            'AI Avatar': 'ti-robot', 'Chatbot & LLM': 'ti-message-circle', 'Productivity': 'ti-bolt',
+            'Data & Analytics': 'ti-chart-bar', 'Design': 'ti-palette', 'Other': 'ti-tool',
+        };
+        const STATUS_COLOR = { 'Using': '#0f6e56', 'Trying': '#185fa5', 'Dropped': '#a32d2d' };
+
+        let tools = [];
+        let activeFilter = 'All';
+        let viewMode = 'grid';
+        let theme = localStorage.getItem('ait-theme') || 'light';
+        let editId = null;
+
+        // ── Init ──
+        function init() {
+            applyTheme();
+            const raw = localStorage.getItem('ai_tools_data');
+            if (raw) { try { tools = JSON.parse(raw); } catch (e) { tools = []; } }
+            if (!tools.length) tools = getSamples();
+            render();
+        }
+
+        function save() {
+            localStorage.setItem('ai_tools_data', JSON.stringify(tools));
+        }
+
+        function getSamples() {
+            return [
+                { id: 1001, name: 'ChatGPT', url: 'https://chatgpt.com', cat: 'Chatbot & LLM', desc: 'Conversational AI by OpenAI — great for writing, Q&A, brainstorming, coding help and more.', free: 'GPT-4o mini, limited GPT-4o, basic image gen, voice', paid: '$20/mo — GPT-4o, full image gen, voice mode, higher limits, plugins', rating: 5, status: 'Using', notes: 'Best for everyday tasks and writing.' },
+                { id: 1002, name: 'Midjourney', url: 'https://midjourney.com', cat: 'Image Generation', desc: 'High quality AI art and photo generation. Industry leader for creative visuals.', free: 'No free plan currently (trial removed)', paid: '$10/mo — 200 images/mo · $30/mo unlimited · $60/mo pro', rating: 5, status: 'Using', notes: 'Best image quality overall.' },
+                { id: 1003, name: 'Perplexity', url: 'https://perplexity.ai', cat: 'Research & Writing', desc: 'AI-powered search engine that answers questions with cited real-time sources.', free: 'Unlimited quick search, 5 Pro searches/day', paid: '$20/mo — unlimited Pro search, GPT-4, Claude, file uploads', rating: 4, status: 'Using', notes: 'Great for research — always cites sources.' },
+                { id: 1004, name: 'Cursor', url: 'https://cursor.com', cat: 'Coding', desc: 'AI-first code editor built on VS Code. Chat with your codebase, auto-complete, refactor.', free: '2 weeks free trial, then limited free tier', paid: '$20/mo — unlimited fast requests, advanced models', rating: 5, status: 'Trying', notes: 'Game changer for coding workflows.' },
+                { id: 1005, name: 'ElevenLabs', url: 'https://elevenlabs.io', cat: 'Audio & Music', desc: 'Realistic AI voice cloning and text-to-speech in 29+ languages.', free: '10,000 chars/mo, 3 custom voices', paid: '$5/mo — 30k chars · $22/mo 100k chars + more voices', rating: 4, status: 'Trying', notes: 'Best voice quality I have tried.' },
+                { id: 1006, name: 'Framer', url: 'https://framer.com', cat: 'Website Builder', desc: 'AI-powered website builder that generates sites from text prompts. No code needed.', free: '1 site, framer.website domain, basic features', paid: '$15/mo — custom domain, CMS, more pages', rating: 4, status: 'Trying', notes: 'Very fast for landing pages.' },
+            ];
+        }
+
+        // ── Theme ──
+        function toggleTheme() {
+            theme = theme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('ait-theme', theme);
+            applyTheme();
+        }
+        function applyTheme() {
+            document.body.dataset.theme = theme === 'dark' ? 'dark' : '';
+            document.getElementById('themeIcon').className = theme === 'dark' ? 'ti ti-moon' : 'ti ti-sun';
+        }
+
+        function isDark() { return theme === 'dark'; }
+        function catColors(cat) { return isDark() ? (CAT_DARK[cat] || CAT_DARK['Other']) : (CAT_COLORS[cat] || CAT_COLORS['Other']); }
+
+        // ── Filter & Render ──
+        function setFilter(f) {
+            activeFilter = f;
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const el = document.getElementById('nav-' + f);
+            if (el) el.classList.add('active');
+            // mobile tabs
+            document.querySelectorAll('.mobile-tab').forEach(t => t.classList.toggle('active', t.dataset.f === f));
+            render();
+        }
+
+        function getFiltered() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            return tools.filter(t => {
+                const matchQ = !q || [t.name, t.desc, t.cat, t.notes || ''].some(x => x.toLowerCase().includes(q));
+                let matchF = true;
+                if (activeFilter === 'Free') matchF = !!(t.free && t.free.trim() && !t.free.toLowerCase().startsWith('no free'));
+                else if (activeFilter === 'Paid') matchF = !!(t.paid && t.paid.trim());
+                else if (activeFilter === '★5') matchF = t.rating === 5;
+                else if (activeFilter === '★4') matchF = t.rating >= 4;
+                else if (activeFilter !== 'All') matchF = t.cat === activeFilter;
+                return matchQ && matchF;
+            });
+        }
+
+        function sorted(arr) {
+            const s = document.getElementById('sortSelect').value;
+            const a = [...arr];
+            if (s === 'rating') a.sort((x, y) => y.rating - x.rating);
+            else if (s === 'newest') a.sort((x, y) => y.id - x.id);
+            else if (s === 'cat') a.sort((x, y) => x.cat.localeCompare(y.cat));
+            else a.sort((x, y) => x.name.localeCompare(y.name));
+            return a;
+        }
+
+        function render() {
+            updateSidebar();
+            renderMobileBar();
+            const items = sorted(getFiltered());
+            const container = document.getElementById('toolsContainer');
+            if (!items.length) {
+                container.innerHTML = `<div class="${viewMode === 'grid' ? 'grid' : 'list'}"><div class="empty"><i class="ti ti-mood-empty"></i><p>No tools found. Try a different filter or add a new tool.</p></div></div>`;
+                return;
+            }
+            if (viewMode === 'grid') {
+                container.innerHTML = `<div class="grid">${items.map(cardHTML).join('')}</div>`;
+            } else {
+                container.innerHTML = `<div class="list">${items.map(listHTML).join('')}</div>`;
+            }
+        }
+
+        function updateSidebar() {
+            // Counts
+            document.getElementById('cnt-All').textContent = tools.length;
+            document.getElementById('cnt-★5').textContent = tools.filter(t => t.rating === 5).length;
+            document.getElementById('cnt-★4').textContent = tools.filter(t => t.rating >= 4).length;
+            document.getElementById('cnt-Free').textContent = tools.filter(t => t.free && !t.free.toLowerCase().startsWith('no free')).length;
+            document.getElementById('cnt-Paid').textContent = tools.filter(t => t.paid && t.paid.trim()).length;
+
+            // Category nav
+            const cats = [...new Set(tools.map(t => t.cat))].sort();
+            document.getElementById('cat-nav').innerHTML = cats.map(c => {
+                const icon = CAT_ICONS[c] || 'ti-tool';
+                const cnt = tools.filter(t => t.cat === c).length;
+                return `<button class="nav-item${activeFilter === c ? ' active' : ''}" id="nav-${CSS.escape(c)}" onclick="setFilter('${c.replace(/'/g, "\\'")}')">
+      <span class="nav-left"><i class="ti ${icon}"></i> ${c}</span>
+      <span class="badge" id="cnt-${CSS.escape(c)}">${cnt}</span>
+    </button>`;
+            }).join('');
+
+            // Stats
+            const hasFree = tools.filter(t => t.free && t.free.trim() && !t.free.toLowerCase().startsWith('no free')).length;
+            document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${tools.length}</div><div class="stat-lbl">Total Tools</div></div>
+    <div class="stat-card"><div class="stat-num">${cats.length}</div><div class="stat-lbl">Categories</div></div>
+    <div class="stat-card"><div class="stat-num">${hasFree}</div><div class="stat-lbl">Free Tiers</div></div>
+    <div class="stat-card"><div class="stat-num">${tools.filter(t => t.rating >= 4).length}</div><div class="stat-lbl">Top Rated</div></div>
+  `;
+        }
+
+        function renderMobileBar() {
+            const cats = ['All', ...new Set(tools.map(t => t.cat))];
+            document.getElementById('mobileFilterBar').innerHTML = cats.map(c =>
+                `<button class="mobile-tab${activeFilter === c ? ' active' : ''}" data-f="${c}" onclick="setFilter('${c.replace(/'/g, "\\'")}')">
+      ${c === 'All' ? 'All' : c}
+    </button>`
+            ).join('');
+        }
+
+        function starsHTML(n) { return '⭐'.repeat(n || 3); }
+
+        function cardHTML(t) {
+            const [bg, fg] = catColors(t.cat);
+            const icon = CAT_ICONS[t.cat] || 'ti-tool';
+            const hasFree = t.free && t.free.trim() && !t.free.toLowerCase().startsWith('no free');
+            const hasPaid = t.paid && t.paid.trim();
+            const statusBadge = t.status ? `<span style="font-size:11px;color:${STATUS_COLOR[t.status] || '#888'};font-family:sans-serif;font-weight:600">${t.status === 'Using' ? '✅' : t.status === 'Trying' ? '🔍' : '❌'} ${t.status}</span>` : '';
+            return `<div class="card" onclick="openDrawer(${t.id})">
+    <div class="card-top">
+      <div class="card-icon" style="background:${bg}"><i class="ti ${icon}" style="color:${fg}"></i></div>
+      <div style="text-align:right">${statusBadge}</div>
+    </div>
+    <div class="card-name">${esc(t.name)}</div>
+    <div class="card-desc">${esc(t.desc || '')}</div>
+    <span class="cat-badge" style="background:${bg};color:${fg}">${t.cat}</span>
+    <div class="plan-row">
+      ${hasFree ? `<span class="plan-tag free-tag"><i class="ti ti-gift" style="font-size:11px"></i> Free</span>` : ''}
+      ${hasPaid ? `<span class="plan-tag paid-tag"><i class="ti ti-crown" style="font-size:11px"></i> Paid</span>` : ''}
+    </div>
+    <div class="card-footer">
+      <div style="font-size:13px">${starsHTML(t.rating)}</div>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        ${t.url ? `<button class="btn-xs" onclick="window.open('${t.url}','_blank')"><i class="ti ti-external-link"></i></button>` : ''}
+        <button class="btn-xs" onclick="openEdit(${t.id})"><i class="ti ti-edit"></i></button>
+        <button class="btn-xs red" onclick="deleteTool(${t.id})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  </div>`;
+        }
+
+        function listHTML(t) {
+            const [bg, fg] = catColors(t.cat);
+            const icon = CAT_ICONS[t.cat] || 'ti-tool';
+            return `<div class="list-item">
+    <div class="list-icon" style="background:${bg}"><i class="ti ${icon}" style="color:${fg}"></i></div>
+    <div class="list-info">
+      <div class="list-name">${esc(t.name)}</div>
+      <div class="list-sub">${t.cat} · ${esc(t.desc || '').slice(0, 70)}${(t.desc || '').length > 70 ? '…' : ''}</div>
+    </div>
+    <div class="list-right">
+      <span style="font-size:12px">${starsHTML(t.rating)}</span>
+      ${t.url ? `<button class="btn-xs" onclick="window.open('${t.url}','_blank')"><i class="ti ti-external-link"></i></button>` : ''}
+      <button class="btn-xs" onclick="openEdit(${t.id})"><i class="ti ti-edit"></i></button>
+      <button class="btn-xs red" onclick="deleteTool(${t.id})"><i class="ti ti-trash"></i></button>
+    </div>
+  </div>`;
+        }
+
+        // ── Drawer ──
+        function openDrawer(id) {
+            const t = tools.find(x => x.id === id);
+            if (!t) return;
+            const [bg, fg] = catColors(t.cat);
+            const icon = CAT_ICONS[t.cat] || 'ti-tool';
+            const hasFree = t.free && t.free.trim() && !t.free.toLowerCase().startsWith('no free');
+            document.getElementById('drawer').innerHTML = `
+    <div class="drawer-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="drawer-icon" style="background:${bg}"><i class="ti ${icon}" style="color:${fg}"></i></div>
+        <div>
+          <div style="font-size:18px;font-weight:700">${esc(t.name)}</div>
+          <div style="font-size:13px;color:var(--text2);font-family:sans-serif">${t.cat}</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="closeDrawer()"><i class="ti ti-x"></i></button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem">
+      <span style="font-size:14px">${starsHTML(t.rating)}</span>
+      ${t.status ? `<span style="font-size:12px;font-weight:600;color:${STATUS_COLOR[t.status] || '#888'};font-family:sans-serif">${t.status === 'Using' ? '✅' : t.status === 'Trying' ? '🔍' : '❌'} ${t.status}</span>` : ''}
+      ${hasFree ? `<span class="plan-tag free-tag"><i class="ti ti-gift" style="font-size:11px"></i> Free Tier</span>` : ''}
+      ${t.paid ? `<span class="plan-tag paid-tag"><i class="ti ti-crown" style="font-size:11px"></i> Paid</span>` : ''}
+    </div>
+    ${t.desc ? `<div class="drawer-section"><h3>About</h3><p>${esc(t.desc)}</p></div>` : ''}
+    ${hasFree ? `<div class="drawer-section"><h3>🎁 Free Plan</h3><div class="feature-box">${esc(t.free)}</div></div>` : ''}
+    ${t.paid ? `<div class="drawer-section"><h3>👑 Paid Plan</h3><div class="feature-box">${esc(t.paid)}</div></div>` : ''}
+    ${t.notes ? `<div class="drawer-section"><h3>📝 My Notes</h3><div class="feature-box">${esc(t.notes)}</div></div>` : ''}
+    <div class="drawer-actions">
+      ${t.url ? `<button class="btn-save" style="flex:1" onclick="window.open('${t.url}','_blank')"><i class="ti ti-external-link"></i> Visit Site</button>` : ''}
+      <button class="btn-cancel-modal" onclick="closeDrawer();openEdit(${t.id})"><i class="ti ti-edit"></i> Edit</button>
+    </div>
+  `;
+            document.getElementById('drawerBg').style.display = 'block';
+            document.getElementById('drawer').style.display = 'block';
+        }
+        function closeDrawer() {
+            document.getElementById('drawerBg').style.display = 'none';
+            document.getElementById('drawer').style.display = 'none';
+        }
+
+        // ── Modal ──
+        function openAdd() {
+            editId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Tool';
+            ['name', 'url', 'desc', 'free', 'paid', 'notes'].forEach(k => document.getElementById('f-' + k).value = '');
+            document.getElementById('f-cat').value = 'Image Generation';
+            document.getElementById('f-rating').value = '3';
+            document.getElementById('f-status').value = 'Trying';
+            document.getElementById('modal').style.display = 'flex';
+        }
+        function openEdit(id) {
+            const t = tools.find(x => x.id === id);
+            if (!t) return;
+            editId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Tool';
+            document.getElementById('f-name').value = t.name || '';
+            document.getElementById('f-url').value = t.url || '';
+            document.getElementById('f-cat').value = t.cat || 'Other';
+            document.getElementById('f-desc').value = t.desc || '';
+            document.getElementById('f-free').value = t.free || '';
+            document.getElementById('f-paid').value = t.paid || '';
+            document.getElementById('f-rating').value = t.rating || 3;
+            document.getElementById('f-status').value = t.status || 'Trying';
+            document.getElementById('f-notes').value = t.notes || '';
+            document.getElementById('modal').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+        function bgClose(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+        function saveTool() {
+            const name = document.getElementById('f-name').value.trim();
+            if (!name) { alert('Please enter a tool name.'); return; }
+            const tool = {
+                id: editId || Date.now(),
+                name,
+                url: document.getElementById('f-url').value.trim(),
+                cat: document.getElementById('f-cat').value,
+                desc: document.getElementById('f-desc').value.trim(),
+                free: document.getElementById('f-free').value.trim(),
+                paid: document.getElementById('f-paid').value.trim(),
+                rating: parseInt(document.getElementById('f-rating').value),
+                status: document.getElementById('f-status').value,
+                notes: document.getElementById('f-notes').value.trim(),
+            };
+            if (editId) tools = tools.map(t => t.id === editId ? tool : t);
+            else tools.push(tool);
+            save();
+            closeModal();
+            render();
+            toast(editId ? 'Tool updated!' : 'Tool added!');
+        }
+
+        function deleteTool(id) {
+            if (!confirm('Remove this tool from your tracker?')) return;
+            tools = tools.filter(t => t.id !== id);
+            save();
+            render();
+            toast('Tool removed.');
+        }
+
+        // ── View ──
+        function setView(v) {
+            viewMode = v;
+            document.getElementById('vGrid').classList.toggle('active', v === 'grid');
+            document.getElementById('vList').classList.toggle('active', v === 'list');
+            render();
+        }
+
+        // ── Helpers ──
+        function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        // ── Export / Import ──
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { closeModal(); closeDrawer(); }
+        });
+
+        init();
+    </script>
+</body>
+
+</html>
